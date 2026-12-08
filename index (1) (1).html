@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoVault 2.5 - Keyless Geo-Encryption</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🛡️ GeoVault 2.5</h1>
+      <p>ระบบเข้ารหัสตามพิกัดจริง (Zero-Key / Auto-GPS)</p>
+      <div class="tabs">
+        <button id="tab-create" class="active">สร้างภารกิจ (Lock)</button>
+        <button id="tab-open">เปิดภารกิจ (Unlock)</button>
+      </div>
+    </header>
+
+    <div id="map"></div>
+    <div id="gps-status" class="status-bar">📡 กำลังรอสัญญาณ GPS จริง...</div>
+
+    <!-- โหมดสร้างภารกิจ -->
+    <section id="view-create" class="panel">
+      <div class="row">
+        <input type="text" id="owner-name" placeholder="ชื่อผู้สร้าง (Owner)" />
+        <input type="text" id="recipient-name" placeholder="ชื่อผู้รับ (Recipient)" />
+      </div>
+      <input type="text" id="quest-title" placeholder="ชื่อภารกิจ / หัวข้อข้อมูล" />
+      <select id="vault-mode">
+        <option value="1">โหมด 1: ลับสุดยอด (Stealth - ซ่อนพิกัด 100%)</option>
+        <option value="2" selected>โหมด 2: ภารกิจนำทาง (Quest - แสดงวงกลมบนแผนที่)</option>
+        <option value="2.5">โหมด 2.5: กึ่งลับ (Hot/Cold Radar - วัดอุณหภูมิร้อน-เย็น)</option>
+      </select>
+      <div class="slider-box">
+        <label>รัศมีโซนปลดล็อก (รองรับ GPS แกว่ง): <span id="radius-val">300</span> เมตร</label>
+        <input type="range" id="radius-slider" min="100" max="5000" step="100" value="300" />
+      </div>
+      <input type="password" id="optional-pin" placeholder="รหัส PIN ผู้รับ (ไม่บังคับ)" />
+      <textarea id="secret-text" rows="3" placeholder="พิมพ์ข้อความลับที่ต้องการซ่อน..."></textarea>
+      <label class="file-label">📎 แนบไฟล์รูปภาพ (ไม่บังคับ): <input type="file" id="secret-image" accept="image/*" /></label>
+      <button id="btn-lock" class="primary-btn">🔒 เข้ารหัสตามพื้นที่เป้าหมาย</button>
+
+      <div id="export-box" class="hidden">
+        <h3>✅ สร้างแพ็กเกจสำเร็จ!</h3>
+        <input type="text" id="share-link" readonly />
+        <div class="row">
+          <button id="btn-copy">📋 คัดลอกลิงก์แชร์</button>
+          <button id="btn-download">💾 โหลดไฟล์ .geovault</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- โหมดเปิดภารกิจ -->
+    <section id="view-open" class="panel hidden">
+      <div id="quest-meta" class="meta-card hidden"></div>
+      <div id="radar-box" class="hidden">
+        <div class="radar-label">เรดาร์ความร้อน (เข้าใกล้เป้าหมาย): <span id="heat-text">เย็นเฉียบ</span></div>
+        <div class="radar-bar"><div id="heat-fill"></div></div>
+      </div>
+      <textarea id="paste-payload" rows="2" placeholder="วางลิงก์หรือโค้ดภารกิจที่นี่..."></textarea>
+      <label class="file-label">📂 หรืออัปโหลดไฟล์ .geovault: <input type="file" id="upload-vault" accept=".geovault,.json" /></label>
+      <input type="password" id="unlock-pin" placeholder="กรอกรหัส PIN ผู้รับ (ถ้าผู้สร้างตั้งไว้)" />
+      <button id="btn-watch" class="primary-btn">🛰️ เริ่มติดตามพิกัดเพื่อปลดล็อกอัตโนมัติ</button>
+    </section>
+  </div>
+
+  <!-- หน้าต่างแจ้งเตือนเมื่อปลดล็อกสำเร็จ -->
+  <div id="unlock-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2>🔓 ปลดล็อกข้อมูลสำเร็จ!</h2>
+      <div id="unlocked-meta"></div>
+      <pre id="unlocked-text"></pre>
+      <img id="unlocked-img" class="hidden" />
+      <button id="btn-close-modal">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
